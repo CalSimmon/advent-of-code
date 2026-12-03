@@ -1,3 +1,13 @@
+import logging
+
+log = logging.getLogger(__name__)
+
+ANSWERS = {
+    1: "Moved {} total spaces",
+    2: "Moved {} total spaces",
+}
+
+
 def parse_input(data):
     pattern = "roygbv"
     return (pattern, data.strip())
@@ -16,7 +26,7 @@ def part1(parsed_data):
             dist = idx - curr_idx
         total += dist
         curr_idx = idx
-        print(f"Moved {dist} spaces to next {c}")
+        log.debug("Moved %s spaces to next %s", dist, c)
 
     return total
 
@@ -42,28 +52,11 @@ def part2(parsed_data):
                 if dist > max[1]:
                     max = (c, dist, idx)
         transition += max[1]
-        print(f"Transition from {pattern[curr_idx]} to {max[0]} is {max[1]} spaces")
+        log.debug(
+            "Transition from %s to %s is %s spaces", pattern[curr_idx], max[0], max[1]
+        )
         curr_idx = max[2]
         used.remove(max[0])
 
     total = ((len(data) - num_transitions) * len(pattern)) + transition
     return total
-
-
-def solve(part, input_path):
-    with open(input_path, "r") as f:
-        parsed_data = parse_input(f.read())
-
-    answers = "\n--- ANSWERS ---"
-
-    if part is None or part == 1:
-        print("--- PART 1 ---")
-        answer1 = part1(parsed_data)
-        answers += f"\nPART1 - Moved {answer1} total spaces"
-
-    if part is None or part == 2:
-        print("\n--- PART 2 ---")
-        answer2 = part2(parsed_data)
-        answers += f"\nPART2 - Moved {answer2} total spaces"
-
-    print(answers)
