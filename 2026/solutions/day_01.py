@@ -8,6 +8,11 @@ ANSWERS = {
     2: "The product of the 3 least common is {}.",
 }
 
+EXAMPLES = {
+    1: {1: 186276},
+    2: {1: 193050},
+}
+
 
 def parse_input(data):
     data_list = [int(x) for x in data.splitlines()]

@@ -7,6 +7,13 @@ ANSWERS = {
     2: "{}",
 }
 
+# Expected answers to the puzzle examples: {part: {example file number: answer}}.
+# Leave an answer as None until you know it; -t then just shows what you got.
+EXAMPLES = {
+    1: {1: None},
+    2: {1: None},
+}
+
 
 def parse_input(data):
     # Function for parsing input.

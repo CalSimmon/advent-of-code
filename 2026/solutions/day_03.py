@@ -10,6 +10,11 @@ ANSWERS = {
     2: "Map contains {} squares.",
 }
 
+EXAMPLES = {
+    1: {1: 2},
+    2: {1: 3, 2: 5},
+}
+
 
 def parse_input(data):
     rows = [{y for y, c in enumerate(row) if c == "#"} for row in data.splitlines()]

@@ -1,15 +1,14 @@
 import argparse
-import importlib
 import logging
 import sys
 import time
 from pathlib import Path
 
+import examples
 import scaffold
 
 SCRIPT_PATH = Path(__file__).resolve().parent
 YEAR = int(SCRIPT_PATH.name)
-INPUT_PATH = Path(SCRIPT_PATH, "inputs")
 
 parser = argparse.ArgumentParser()
 group = parser.add_mutually_exclusive_group(required=True)
@@ -24,7 +23,12 @@ group.add_argument(
     metavar="DAY",
     help="Create files for a new day and fetch its input (default: today)",
 )
-parser.add_argument("-t", "--test", action="store_true", help="Run example test")
+parser.add_argument(
+    "-t",
+    "--test",
+    action="store_true",
+    help="Check answers on the examples against each day's EXAMPLES",
+)
 parser.add_argument(
     "-p", "--part", type=int, choices=[1, 2], help="Optional: Part 1 or 2"
 )
@@ -44,33 +48,25 @@ parser.add_argument(
 args = parser.parse_args()
 
 logging.basicConfig(
-    level=logging.INFO if args.bench else logging.DEBUG,
+    level=logging.INFO if args.bench or args.test else logging.DEBUG,
     format="%(message)s",
     stream=sys.stdout,
 )
 log = logging.getLogger(__name__)
 
 
-def get_input_file_name(day, example):
-    if not example:
-        return Path(INPUT_PATH, f"day_{day:02d}/input.txt")
-    else:
-        return Path(INPUT_PATH, f"day_{day:02d}/example{example}.txt")
-
-
 def run_day(day_number, part=None, example=None, test=False, bench=False):
     try:
-        module = importlib.import_module(f"solutions.day_{day_number:02d}")
+        module = examples.load(day_number)
     except ModuleNotFoundError:
         print(f"Day {day_number} not implemented")
         return False
 
     if test:
-        module.test(part=part, input_path=get_input_file_name(day_number, 1))
-        return True
+        return examples.report(day_number, part)
 
     start = time.perf_counter()
-    with open(get_input_file_name(day_number, example), "r") as f:
+    with open(examples.input_file(day_number, example), "r") as f:
         parsed_data = module.parse_input(f.read())
     parse_ms = (time.perf_counter() - start) * 1000
 
@@ -100,15 +96,14 @@ def run_day(day_number, part=None, example=None, test=False, bench=False):
 if args.new is not None:
     scaffold.scaffold(YEAR, args.new or scaffold.today(), SCRIPT_PATH)
 elif args.all:
-    implemented = sorted(
-        int(path.stem.removeprefix("day_"))
-        for path in Path(SCRIPT_PATH, "solutions").glob("day_[0-9][0-9].py")
-    )
-    for day in implemented:
+    all_ok = True
+    for day in examples.implemented_days():
         print(f"--- Day {day} ---")
-        run_day(day, args.part, args.example, bench=args.bench)
+        all_ok &= run_day(day, args.part, args.example, args.test, args.bench)
         print()
+    sys.exit(0 if all_ok else 1)
 else:
-    if args.bench:
+    if args.bench or args.test:
         print(f"--- Day {args.day} ---")
-    run_day(args.day, args.part, args.example, args.test, args.bench)
+    ok = run_day(args.day, args.part, args.example, args.test, args.bench)
+    sys.exit(0 if ok else 1)

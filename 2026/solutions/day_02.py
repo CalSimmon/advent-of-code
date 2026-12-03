@@ -7,6 +7,11 @@ ANSWERS = {
     2: "Moved {} total spaces",
 }
 
+EXAMPLES = {
+    1: {1: 16},
+    2: {1: 31, 2: 32},
+}
+
 
 def parse_input(data):
     pattern = "roygbv"
