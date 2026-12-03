@@ -5,13 +5,25 @@ import sys
 import time
 from pathlib import Path
 
+import scaffold
+
 SCRIPT_PATH = Path(__file__).resolve().parent
+YEAR = int(SCRIPT_PATH.name)
 INPUT_PATH = Path(SCRIPT_PATH, "inputs")
 
 parser = argparse.ArgumentParser()
 group = parser.add_mutually_exclusive_group(required=True)
 group.add_argument("-d", "--day", type=int, help="Day number to run")
 group.add_argument("-a", "--all", action="store_true", help="Run all days")
+group.add_argument(
+    "-n",
+    "--new",
+    type=int,
+    nargs="?",
+    const=0,
+    metavar="DAY",
+    help="Create files for a new day and fetch its input (default: today)",
+)
 parser.add_argument("-t", "--test", action="store_true", help="Run example test")
 parser.add_argument(
     "-p", "--part", type=int, choices=[1, 2], help="Optional: Part 1 or 2"
@@ -85,7 +97,9 @@ def run_day(day_number, part=None, example=None, test=False, bench=False):
     return True
 
 
-if args.all:
+if args.new is not None:
+    scaffold.scaffold(YEAR, args.new or scaffold.today(), SCRIPT_PATH)
+elif args.all:
     implemented = sorted(
         int(path.stem.removeprefix("day_"))
         for path in Path(SCRIPT_PATH, "solutions").glob("day_[0-9][0-9].py")
